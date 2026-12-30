@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>後悔しない転職・手取り＆損得シミュレーター</title>
+  <meta name="description" content="額面アップの罠・空白期間の防衛資金・3年損益分岐点をブラウザだけで10秒概算。入力データは外部送信されません。">
+  <meta property="og:title" content="後悔しない転職・手取り＆損得シミュレーター">
+  <meta property="og:description" content="額面アップの実質手取り、離職〜入社の空白期間キャッシュフロー、現職残留vs転職の3年損得を無料で10秒概算できます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://real-guide-hub.github.io/tenshoku-simulator/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-badge">無料・登録不要・ブラウザ完結</div>
+      <h1 class="site-title">後悔しない転職・手取り＆損得シミュレーター</h1>
+      <p class="site-subtitle">額面アップの罠・空白期間の防衛資金・3年損益分岐点をブラウザだけで10秒概算。入力データは外部送信されません。</p>
+    </div>
+  </header>
+
+  <nav class="tab-bar-wrap" aria-label="シミュレーター切替">
+    <div class="container">
+      <div class="tab-bar" role="tablist">
+        <button id="tab-btn-takehome" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-takehome" type="button">
+          <span class="tab-num">1. 手取り診断</span>
+          <span>年収アップ実質手取り</span>
+        </button>
+        <button id="tab-btn-gap" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-gap" type="button">
+          <span class="tab-num">2. 空白期間</span>
+          <span>防衛資金＆失業保険</span>
+        </button>
+        <button id="tab-btn-breakeven" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-breakeven" type="button">
+          <span class="tab-num">3. 3年損得</span>
+          <span>現職残留 vs 転職</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="toolbar">
+      <p class="toolbar-note">数値を変えると即座に再計算されます</p>
+      <button id="copy-url-btn" class="copy-url-btn" type="button">このタブのURLをコピー</button>
+    </div>
+
+    <!-- Tab 1: 年収アップの実質手取り診断 -->
+    <section id="panel-takehome" class="tool-panel active" role="tabpanel" aria-labelledby="tab-btn-takehome">
+      <div class="card">
+        <h2 class="card-title">年収アップの実質手取り診断</h2>
+        <p class="card-desc">「額面＋100万円」でも、税金と社会保険料を引いた実際の手取り増は思ったより少なくなります。毎月いくら増えるかを確認できます。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="th-current-gross">現在の額面年収</label>
+            <div class="input-unit-wrap">
+              <input id="th-current-gross" type="number" inputmode="decimal" min="0" max="3000" step="10" value="400">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="th-next-gross">転職後の額面年収</label>
+            <div class="input-unit-wrap">
+              <input id="th-next-gross" type="number" inputmode="decimal" min="0" max="3000" step="10" value="500">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="th-age">年齢区分</label>
+            <select id="th-age">
+              <option value="under40" selected>40歳未満</option>
+              <option value="over40">40歳以上（介護保険あり）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="th-dependents">扶養人数</label>
+            <select id="th-dependents">
+              <option value="0" selected>0人</option>
+              <option value="1">1人</option>
+              <option value="2">2人</option>
+              <option value="3">3人</option>
+              <option value="4">4人</option>
+              <option value="5">5人</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">シミュレーション結果</h2>
+        <div id="th-hero" class="kpi-hero positive">
+          <div class="kpi-hero-label">実質手取りの増減目安</div>
+          <div id="th-hero-value" class="kpi-hero-value">-</div>
+          <div id="th-hero-sub" class="kpi-hero-sub">-</div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">現在の手取り（年額）</div>
+            <div id="th-cur-annual" class="metric-value">-</div>
+            <div id="th-cur-monthly" class="metric-sub">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">転職後の手取り（年額）</div>
+            <div id="th-next-annual" class="metric-value text-primary">-</div>
+            <div id="th-next-monthly" class="metric-sub">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">増加分の実質手取り率</div>
+            <div id="th-retention-rate" class="metric-value text-emerald">-</div>
+            <div class="metric-sub">額面増に対する手残り比率</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">税金・社保の増加分</div>
+            <div id="th-tax-diff" class="metric-value text-amber">-</div>
+            <div class="metric-sub">年額の控除差額目安</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">現職 vs 転職後の手取り年収比較</h3>
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">現在の手取り</span>
+                <span id="th-bar-cur-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="th-bar-cur" class="bar-fill navy" style="width: 50%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">転職後の手取り</span>
+                <span id="th-bar-next-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="th-bar-next" class="bar-fill primary" style="width: 75%"></div></div>
+            </div>
+          </div>
+
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <span>現職の控除内訳（年額目安）</span>
+              <strong id="th-breakdown-cur">-</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>転職後の控除内訳（年額目安）</span>
+              <strong id="th-breakdown-next">-</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pr-slot-takehome" class="pr-slot"></div>
+    </section>
+
+    <!-- Tab 2: 空白期間キャッシュフロー診断 -->
+    <section id="panel-gap" class="tool-panel" role="tabpanel" aria-labelledby="tab-btn-gap">
+      <div class="card">
+        <h2 class="card-title">空白期間キャッシュフロー診断</h2>
+        <p class="card-desc">退職から次の入社までに必要な防衛資金と、失業保険（2025年4月改正の自己都合原則1ヶ月給付制限基準）でカバーできる目安を算出します。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gap-prev-monthly">前職の月収（額面）</label>
+            <div class="input-unit-wrap">
+              <input id="gap-prev-monthly" type="number" inputmode="decimal" min="0" max="300" step="1" value="33">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gap-living-cost">毎月の生活費</label>
+            <div class="input-unit-wrap">
+              <input id="gap-living-cost" type="number" inputmode="decimal" min="0" max="200" step="1" value="20">
+              <span class="input-unit">万円</span>
+            </div>
+            <span class="field-hint">家賃・食費・光熱費など（国保・年金・住民税は自動加算）</span>
+          </div>
+          <div class="field">
+            <label for="gap-months">離職〜入社の空白期間</label>
+            <div class="input-unit-wrap">
+              <input id="gap-months" type="number" inputmode="numeric" min="1" max="12" step="1" value="3">
+              <span class="input-unit">ヶ月</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gap-quit-reason">退職理由</label>
+            <select id="gap-quit-reason">
+              <option value="voluntary" selected>自己都合（給付制限1ヶ月基準）</option>
+              <option value="company">会社都合（待期7日のみ）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gap-savings">現在の貯蓄残高</label>
+            <div class="input-unit-wrap">
+              <input id="gap-savings" type="number" inputmode="decimal" min="0" max="10000" step="10" value="100">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">防衛資金・安全度チェック</h2>
+        <div class="badge-row">
+          <span id="gap-safety-badge" class="status-badge caution">-</span>
+        </div>
+        <div id="gap-hero" class="kpi-hero caution">
+          <div class="kpi-hero-label">空白期間の実質キャッシュ減少額（必要防衛資金）</div>
+          <div id="gap-hero-value" class="kpi-hero-value">-</div>
+          <div id="gap-hero-sub" class="kpi-hero-sub">-</div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">空白期間の総支出目安</div>
+            <div id="gap-total-expense" class="metric-value">-</div>
+            <div id="gap-monthly-expense" class="metric-sub">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">失業保険の想定受給額</div>
+            <div id="gap-benefit" class="metric-value text-emerald">-</div>
+            <div id="gap-benefit-sub" class="metric-sub">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">実質持ち出し額</div>
+            <div id="gap-net-burn" class="metric-value text-amber">-</div>
+            <div class="metric-sub">総支出 − 想定受給額</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">入社時の貯蓄残高見込み</div>
+            <div id="gap-ending-savings" class="metric-value">-</div>
+            <div class="metric-sub">現在の貯蓄 − 持ち出し額</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">総支出・失業保険カバー・持ち出し額の比較</h3>
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">空白期間の総支出</span>
+                <span id="gap-bar-expense-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="gap-bar-expense" class="bar-fill navy" style="width: 100%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">失業保険でカバーできる目安</span>
+                <span id="gap-bar-benefit-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="gap-bar-benefit" class="bar-fill emerald" style="width: 40%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">貯蓄からの実質持ち出し</span>
+                <span id="gap-bar-burn-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="gap-bar-burn" class="bar-fill amber" style="width: 60%"></div></div>
+            </div>
+          </div>
+
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <span>毎月の支出内訳目安</span>
+              <strong id="gap-breakdown-monthly">-</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pr-slot-gap" class="pr-slot"></div>
+    </section>
+
+    <!-- Tab 3: 現職残留 vs 転職 3年累計損得チェック -->
+    <section id="panel-breakeven" class="tool-panel" role="tabpanel" aria-labelledby="tab-btn-breakeven">
+      <div class="card">
+        <h2 class="card-title">現職残留 vs 転職 3年累計損得チェック</h2>
+        <p class="card-desc">転職に伴う賞与ロスト・退職金減額・空白期間の無収入コストを、手取り増で何ヶ月目に回収できるかを確認します。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="be-current-gross">現在の額面年収</label>
+            <div class="input-unit-wrap">
+              <input id="be-current-gross" type="number" inputmode="decimal" min="0" max="3000" step="10" value="400">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="be-next-gross">転職後の額面年収</label>
+            <div class="input-unit-wrap">
+              <input id="be-next-gross" type="number" inputmode="decimal" min="0" max="3000" step="10" value="480">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="be-onetime-loss">転職で失う一時コスト</label>
+            <div class="input-unit-wrap">
+              <input id="be-onetime-loss" type="number" inputmode="decimal" min="0" max="3000" step="5" value="50">
+              <span class="input-unit">万円</span>
+            </div>
+            <span class="field-hint">賞与1回分の減少・退職金差額・引越し費用など</span>
+          </div>
+          <div class="field">
+            <label for="be-gap-loss">空白期間の収入ロスト</label>
+            <div class="input-unit-wrap">
+              <input id="be-gap-loss" type="number" inputmode="decimal" min="0" max="3000" step="5" value="30">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="be-age">年齢区分</label>
+            <select id="be-age">
+              <option value="under40" selected>40歳未満</option>
+              <option value="over40">40歳以上（介護保険あり）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="be-dependents">扶養人数</label>
+            <select id="be-dependents">
+              <option value="0" selected>0人</option>
+              <option value="1">1人</option>
+              <option value="2">2人</option>
+              <option value="3">3人</option>
+              <option value="4">4人</option>
+              <option value="5">5人</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">損益分岐点と3年累計シミュレーション</h2>
+        <div id="be-hero" class="kpi-hero positive">
+          <div class="kpi-hero-label">初期コスト回収の損益分岐点</div>
+          <div id="be-hero-value" class="kpi-hero-value">-</div>
+          <div id="be-hero-sub" class="kpi-hero-sub">-</div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">初期コスト合計</div>
+            <div id="be-initial-cost" class="metric-value text-amber">-</div>
+            <div class="metric-sub">一時コスト＋空白ロスト</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">年間手取り差額</div>
+            <div id="be-annual-diff" class="metric-value text-primary">-</div>
+            <div id="be-monthly-diff" class="metric-sub">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">1年後の純損益</div>
+            <div id="be-profit-1y" class="metric-value">-</div>
+            <div class="metric-sub">1年手取り差 − 初期コスト</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">3年後（36ヶ月）純損益</div>
+            <div id="be-profit-3y" class="metric-value text-emerald">-</div>
+            <div class="metric-sub">3年手取り差 − 初期コスト</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">3年累計の実質手取り比較（初期コスト控除後）</h3>
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">現職残留（3年累計手取り）</span>
+                <span id="be-bar-cur-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="be-bar-cur" class="bar-fill navy" style="width: 70%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span class="bar-label">転職後（3年累計 − 初期コスト）</span>
+                <span id="be-bar-next-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-track"><div id="be-bar-next" class="bar-fill emerald" style="width: 85%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pr-slot-breakeven" class="pr-slot"></div>
+    </section>
+
+    <div id="guide-link-slot" class="pr-slot"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="disclaimer">
+        ※本ツールは一般的な日本の税制・社会保険・雇用保険基準（自己都合の給付制限は2025年4月改正の原則1ヶ月基準）をもとにした概算シミュレーションです。実際の金額は自治体・加入健康保険・各種控除・離職票の賃金等により異なります。最終判断はハローワーク・税理士等の公的情報をご確認ください。
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/calculators.js"></script>
+  <script src="assets/affiliate-config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
